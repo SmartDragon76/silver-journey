@@ -52,7 +52,7 @@ def rule_matches(request: MatchRequest, rule: SecurityRule) -> bool:
         return False
     return (
         _addr_matches(request.source_ip, rule.sources)
-        and _value_matches(request.destination, rule.destinations)
+        and _addr_matches(request.destination, rule.destinations)
         and _value_matches(request.application, rule.applications)
         and _value_matches(request.user, rule.users)
         and _service_matches(request, rule.services)
