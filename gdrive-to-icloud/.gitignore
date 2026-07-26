@@ -1,0 +1,14 @@
+# Secrets and credentials — never commit these
+credentials.json
+token.json
+*.session
+
+# Migration state and temp files
+migration_manifest.json
+gdrive2icloud_*/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
