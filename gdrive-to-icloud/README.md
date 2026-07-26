@@ -92,6 +92,59 @@ python -m gdrive_to_icloud \
 | `--work-dir` | Temp directory for downloads | system temp dir |
 | `--dry-run` | List what would be migrated, do nothing | off |
 
+## Finding duplicate photos
+
+A companion tool finds duplicates — great to run on a Google Takeout export (or
+any downloaded folder) *before* uploading, so you don't fill iCloud with copies.
+
+Two levels:
+
+- **Exact** — byte-for-byte identical files (e.g. the same photo in both Google
+  Drive and Google Photos). Uses SHA-256; zero false positives. No extra
+  dependencies.
+- **Near** — the same picture resized or re-compressed so the bytes differ but
+  it looks identical. Uses a perceptual hash (needs `Pillow` + `imagehash`).
+
+It's **read-only by default** (reports groups). Add an action to reclaim space,
+keeping one file per group:
+
+```bash
+# Report exact duplicates in a folder
+python -m gdrive_to_icloud.dedupe ~/Takeout --images-only
+
+# Also catch resized/re-compressed near-duplicates
+python -m gdrive_to_icloud.dedupe ~/Takeout --images-only --mode both
+
+# Actually reclaim space: move duplicates into a quarantine folder (reversible)
+python -m gdrive_to_icloud.dedupe ~/Takeout --mode both --action move \
+  --quarantine ~/duplicate_photos
+```
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `--mode` | `exact`, `near`, or `both` | `exact` |
+| `--images-only` | Only consider image files | off |
+| `--threshold` | Near-duplicate sensitivity (max differing bits) | `4` |
+| `--action` | `report` (read-only), `move`, or `delete` | `report` |
+| `--quarantine` | Where `move` relocates duplicates (layout preserved) | `duplicates_quarantine` |
+
+`move` mirrors each duplicate's path under the quarantine folder, so you can
+inspect and restore before committing to deletion.
+
+## A note on Google Photos vs. Google Drive
+
+Google Photos is a **separate service** from Google Drive with its own storage,
+so the main migration tool (which reads Drive) does not see your Google Photos
+library. And iCloud **Photos** is not the same as iCloud **Drive** — copying
+image files into iCloud Drive gives you files in a folder, not entries in your
+Photos library (no albums, faces, or Memories).
+
+For a true Google Photos → iCloud Photos move, the most reliable route is the
+**official transfer**: takeout.google.com → *"Transfer to another service"* →
+iCloud Photos. Export your library with Google Takeout, run the dedupe tool on
+it, and either use that official transfer or import the cleaned folder into
+Photos via the Apple Photos app / iCloud for Windows.
+
 ## Limitations
 
 - **Shared Drives / "Shared with me"** are not included — only files you own in

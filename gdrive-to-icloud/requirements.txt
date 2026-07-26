@@ -3,3 +3,7 @@ google-auth-httplib2>=0.1.1
 google-auth-oauthlib>=1.1.0
 pyicloud>=1.0.0
 tqdm>=4.66.0
+
+# Optional: only needed for near-duplicate (perceptual) photo detection.
+Pillow>=10.0.0
+imagehash>=4.3.1
